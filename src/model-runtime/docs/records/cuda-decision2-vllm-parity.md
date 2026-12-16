@@ -10,7 +10,11 @@ released forwards. Machine readable:
 - **Software:** Python 3.12.16, torch 2.14.0+cu130, Triton 3.8.0, vLLM
   0.35.0, fla-core 0.5.2.
 - **Code:** #8484 (`ccb94d338`) plus the `--engine` option of `gpu_parity.py`.
-- **Device / options:** `cuda:0`, both engines at their defaults.
+- **Device / options:** `cuda:0`. Native runs its exact path: CUDA graphs on
+  and `EngineOptions.exact_kernels_only` on, so the approximate fused layers
+  that `--dtype auto` serves
+  ([`cuda-fused-approximate.md`](cuda-fused-approximate.md)) stay off. The
+  vllm engine runs its defaults.
 - **Prompts:** the first 400 questions of MMLU-Pro's test split (MIT,
   revision `b189ec765aa7`), each with one five-way Choice question about its
   subject, as built in [`rocm-mi300x-fused.md`](rocm-mi300x-fused.md#reproduce).
@@ -27,11 +31,13 @@ released forwards. Machine readable:
 - **Every model changes a few choices.** vLLM runs its own GEMM, attention
   and gated-delta kernels, so every probability moves by rounding and no
   prompt stays byte-identical. 1 to 5 of 400 choices change (0.25% to
-  1.25%), and no probability moves more than 0.021.
+  1.25%), and no probability moves more than 0.021. No model meets the
+  no-decision-change bar of #8478 yet.
 - **A rerun is deterministic.** A second process returns byte-identical
   answers for all 400 prompts on every model.
-- **Not measured:** batch invariance (the native engine is not batch-invariant
-  either, [`decision1-parity.md`](decision1-parity.md#batch-invariance)) and
+- **Not measured:** answers in a batch, so batch invariance (the native engine
+  is not batch-invariant either,
+  [`decision1-parity.md`](decision1-parity.md#batch-invariance)), and
   Vega-27B.
 
 ## Reproduce

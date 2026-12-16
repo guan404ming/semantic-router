@@ -7,8 +7,11 @@ Machine readable:
 
 - **Date, hardware, software, code and prompts:** as in
   [`cuda-decision2-vllm-parity.md`](cuda-decision2-vllm-parity.md).
-- **Device / options:** `cuda:0`, both engines at their defaults (native with
-  CUDA graphs and fused kernels).
+- **Device / options:** `cuda:0`. Native runs its exact path: CUDA graphs on
+  and `EngineOptions.exact_kernels_only` on, so the approximate fused layers
+  that `--dtype auto` serves
+  ([`cuda-fused-approximate.md`](cuda-fused-approximate.md)) stay off. The
+  vllm engine runs its defaults.
 - **One request:** the first 400 prompts, one question each, two untimed
   passes then one timed pass.
 - **Questions per request:** the public many-question request
@@ -38,6 +41,12 @@ Machine readable:
 - **Under load the vllm engine answers more.** With 16 and 64 clients of
   one-question requests it serves 1.1 to 2.9 times as many requests per
   second, the most on Nox-4B and Lux-9B (2.1 to 2.9 times).
+- **One pass, p50.** Each cell is one timed pass, not rounds as in
+  [`cuda-decision2-performance.md`](cuda-decision2-performance.md), so small
+  differences are not resolved. The vllm engine's one-request p95 is 1.5 to
+  2.8 times native's on every model (Lux-9B 17.87 → 27.76 ms).
+- **Not measured:** native with its fused layers on, forward time at 1 to 192
+  rows, and Vega-27B.
 - **One request at a time, native is faster.** The vllm engine adds 0.2 ms
   on Kai-0.6B and 1.7 to 3.8 ms on Eos, Sol and Nox; only Lux-9B is 1.95 ms
   faster. With one client it serves 2% to 37% fewer requests per second.
