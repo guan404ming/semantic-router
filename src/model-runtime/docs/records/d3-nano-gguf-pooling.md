@@ -6,6 +6,11 @@ rows. With LAST pooling, the [decode path](https://github.com/ggml-org/llama.cpp
 copies one vector per sequence. This reduces the embedding output even
 though the backend still marks every token for embedding computation.
 
+Pooling also removes the LM head from the graph, because
+[`build_logits`](https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-graph.cpp#L4551-L4561)
+drops the logits tensor. In a separate Linux CPU run, this step gave
+almost all of the time saved, and the embedding copy took under 0.2 ms.
+
 | Device | Tokens | Embedding bytes before | After | Forward before | After | Time change |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | CPU | 100 | 819,200 | 8,192 | 615.4 ms | 459.0 ms | -25.4% |
